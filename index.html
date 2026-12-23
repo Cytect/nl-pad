@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Norman Locker" />
+  <title>Norman Locker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --border: #26324d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .row {
+      position: relative;
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: #0b1222;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-ghost {
+      background: #1e293b;
+      color: var(--text);
+      padding: 0 14px;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-size: 16px;
+      margin-top: 4px;
+    }
+    .btn-secondary {
+      width: 100%;
+      background: #1e293b;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+      word-break: break-word;
+    }
+    .status.ok { display: block; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35); color: #bbf7d0; }
+    .status.err { display: block; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fecaca; }
+    .status.warn { display: block; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; }
+    .out-wrap { display: none; margin-top: 12px; }
+    .out-wrap.show { display: block; }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      min-height: 76px;
+      resize: vertical;
+    }
+    .meta {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>🔒 Norman Locker</h1>
+    <p class="sub">
+      Locks your password on this phone using your PC's public key before it ever touches Telegram or AI.
+      Nothing leaves this page.
+    </p>
+
+    <div id="envWarn" class="status warn"></div>
+
+    <label for="secretInput">Password or Secret</label>
+    <div class="row">
+      <input id="secretInput" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Type or paste secret..." />
+      <button type="button" class="btn-ghost" id="toggleBtn">Show</button>
+    </div>
+
+    <label for="ttlSelect">Expires after</label>
+    <div class="row">
+      <select id="ttlSelect">
+        <option value="120">2 minutes</option>
+        <option value="300" selected>5 minutes (recommended)</option>
+        <option value="600">10 minutes</option>
+      </select>
+    </div>
+
+    <button type="button" class="btn-primary" id="lockBtn">Lock &amp; Copy</button>
+    <button type="button" class="btn-secondary" id="clearClipBtn">Clear Clipboard</button>
+
+    <div id="statusBox" class="status"></div>
+    <div id="outWrap" class="out-wrap">
+      <label for="outBox">Locked block (paste anywhere in your Norman message)</label>
+      <textarea id="outBox" readonly></textarea>
+      <button type="button" class="btn-secondary" id="copyAgainBtn">Copy Again</button>
+    </div>
+
+    <div class="meta">
+      <span>PC Lock ID: <span class="mono" id="fpLabel">FE24A6CA8B76</span></span>
+      <span id="offlineLabel">RSA-2048 + AES-256-GCM</span>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+    // PUBLIC key only — can encrypt, can NEVER decrypt. Safe on GitHub Pages.
+    const PUBLIC_KEY_SPKI_B64 = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsrUkJti7gQ1TWIZvewnHcaqYbHE7vO/brme/rI4Vbpveg8VYg/enX8jRkQlpxbqvwHWaECPgtCP9pn+WwjAONdfLhKr5LIH6ZfPUzik40+OzQ9Jqt9Z8M0l2jUWnlb0g/ovTg9dnaV4xb+F2zq+zafS4dmkC6cdGei8Lh1u5B2biYk2ZsOZRCGTXM/A+DTm0jrnQH1zZYqhvXLZo1UdOM32yZbvBsgycfrVClKYZ0WCJboShsuX/NOA7qxn6MyCNaxyE9r7p9eh2WMR/Id+xLbqDjcOoyIzbqVwOX5A6Jlm1rLmqTMy+P6L0GgFR0FOdXTs+CnVWzqNZjXhZ/sUE4QIDAQAB";
+    const VERSION = 1;
+
+    const secretInput = document.getElementById("secretInput");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const ttlSelect = document.getElementById("ttlSelect");
+    const lockBtn = document.getElementById("lockBtn");
+    const clearClipBtn = document.getElementById("clearClipBtn");
+    const statusBox = document.getElementById("statusBox");
+    const envWarn = document.getElementById("envWarn");
+    const outWrap = document.getElementById("outWrap");
+    const outBox = document.getElementById("outBox");
+    const copyAgainBtn = document.getElementById("copyAgainBtn");
+    const offlineLabel = document.getElementById("offlineLabel");
+
+    function showStatus(kind, msg) {
+      statusBox.className = "status " + kind;
+      statusBox.textContent = msg;
+    }
+
+    function hasWebCrypto() {
+      return Boolean(window.isSecureContext && window.crypto && window.crypto.subtle);
+    }
+
+    if (!hasWebCrypto()) {
+      envWarn.style.display = "block";
+      envWarn.textContent =
+        "This browser blocked built-in encryption because the page is not opened over HTTPS (raw file/Drive links block crypto on phones). Host this folder on GitHub Pages or Cloudflare Pages and open it from there.";
+    }
+
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      navigator.serviceWorker.register("./sw.js").then(() => {
+        offlineLabel.textContent = "Offline-ready · AES-256-GCM";
+      }).catch(() => {});
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToB64UrlNoPad(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function randomHex(numBytes) {
+      const buf = new Uint8Array(numBytes);
+      crypto.getRandomValues(buf);
+      return Array.from(buf, b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    let cachedPubKey = null;
+    async function getPublicKey() {
+      if (cachedPubKey) return cachedPubKey;
+      const der = b64ToBytes(PUBLIC_KEY_SPKI_B64);
+      cachedPubKey = await crypto.subtle.importKey(
+        "spki",
+        der,
+        { name: "RSA-OAEP", hash: "SHA-256" },
+        false,
+        ["encrypt"]
+      );
+      return cachedPubKey;
+    }
+
+    async function encryptSecret(secretText, ttlSeconds) {
+      const pubKey = await getPublicKey();
+      const aesKey = await crypto.subtle.generateKey(
+        { name: "AES-GCM", length: 256 },
+        true,
+        ["encrypt"]
+      );
+      const rawAesKey = new Uint8Array(await crypto.subtle.exportKey("raw", aesKey));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+      const payload = JSON.stringify({ v: VERSION, exp, n: randomHex(16), s: secretText });
+      const ct = new Uint8Array(
+        await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv },
+          aesKey,
+          new TextEncoder().encode(payload)
+        )
+      );
+      const wrapped = new Uint8Array(
+        await crypto.subtle.encrypt({ name: "RSA-OAEP" }, pubKey, rawAesKey)
+      );
+      rawAesKey.fill(0);
+
+      const packed = new Uint8Array(1 + wrapped.length + iv.length + ct.length);
+      packed[0] = VERSION;
+      packed.set(wrapped, 1);
+      packed.set(iv, 1 + wrapped.length);
+      packed.set(ct, 1 + wrapped.length + iv.length);
+      return `<<NLK1:${bytesToB64UrlNoPad(packed)}>>`;
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      const hidden = secretInput.type === "password";
+      secretInput.type = hidden ? "text" : "password";
+      toggleBtn.textContent = hidden ? "Hide" : "Show";
+    });
+
+    async function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+      return false;
+    }
+
+    lockBtn.addEventListener("click", async () => {
+      const val = secretInput.value;
+      if (!val) {
+        showStatus("err", "Type a password or secret first.");
+        return;
+      }
+      if (val.length > 4096) {
+        showStatus("err", "Secret is too long (max 4096 characters).");
+        return;
+      }
+      if (!hasWebCrypto()) {
+        showStatus("err", "Open this page over HTTPS so built-in browser encryption works.");
+        return;
+      }
+      lockBtn.disabled = true;
+      try {
+        const ttl = parseInt(ttlSelect.value, 10) || 300;
+        const envelope = await encryptSecret(val, ttl);
+        secretInput.value = "";
+        secretInput.type = "password";
+        toggleBtn.textContent = "Show";
+        outBox.value = envelope;
+        outWrap.classList.add("show");
+        let copied = false;
+        try {
+          copied = await copyText(envelope);
+        } catch (_) {}
+        const mins = Math.round(ttl / 60);
+        if (copied) {
+          showStatus("ok", `Locked and copied! Paste it anywhere inside your Norman Telegram message. Valid for ${mins} min (one-time use).`);
+        } else {
+          outBox.focus();
+          outBox.select();
+          showStatus("warn", `Locked! Auto-copy was blocked — tap Copy Again or long-press the box. Valid for ${mins} min.`);
+        }
+      } catch (err) {
+        showStatus("err", "Encryption failed: " + (err && err.message ? err.message : String(err)));
+      } finally {
+        lockBtn.disabled = false;
+      }
+    });
+
+    copyAgainBtn.addEventListener("click", async () => {
+      if (!outBox.value) return;
+      try {
+        await copyText(outBox.value);
+        showStatus("ok", "Copied again!");
+      } catch (_) {
+        outBox.select();
+        showStatus("warn", "Long-press the box above to copy.");
+      }
+    });
+
+    clearClipBtn.addEventListener("click", async () => {
+      outBox.value = "";
+      outWrap.classList.remove("show");
+      secretInput.value = "";
+      try {
+        await copyText(" ");
+        showStatus("ok", "Clipboard cleared.");
+      } catch (_) {
+        showStatus("warn", "Page cleared (clipboard could not be cleared automatically).");
+      }
+    });
+  </script>
+</body>
+</html>

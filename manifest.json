@@ -1,0 +1,9 @@
+{
+  "name": "Norman Locker",
+  "short_name": "Norman Locker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "description": "Offline E2EE password locker for Norman PC Remote Bot (public key only)."
+}
